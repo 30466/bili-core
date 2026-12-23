@@ -37,16 +37,20 @@ export function chromiumCandidates(expected: string): string[] {
 
 export async function launchChromium(headless: boolean) {
   const paths = chromiumCandidates(chromium.executablePath())
-  if (!paths.length) throw new Error('未找到 Chromium，请运行 npx playwright install chromium')
   for (const executablePath of paths) {
     try {
       const browser = await chromium.launch({ executablePath, headless })
       console.error('已启动 Chromium', executablePath)
       return browser
-    } catch (error) {
+    } catch {
       console.error('Chromium 启动失败', executablePath)
-      if (executablePath === paths.at(-1)) throw error
     }
   }
-  throw new Error('Chromium 启动失败')
+  try {
+    const browser = await chromium.launch({ channel: 'chrome', headless })
+    console.error('已启动系统 Chrome（临时配置）')
+    return browser
+  } catch (cause) {
+    throw new Error('缓存 Chromium 和系统 Chrome 均无法启动，请运行 npx playwright install chromium', { cause })
+  }
 }

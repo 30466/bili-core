@@ -60,9 +60,9 @@ npx playwright install chromium
 node scripts/check-browser.mjs
 ```
 
-自检会打开临时窗口显示 `Browser OK`，打印预期路径、启动路径及版本，不访问网站、不读取项目登录信息。请在有桌面的环境运行。Linux 缺少系统库时可用 `npx playwright install --with-deps chromium`，可能需要管理员权限。
+自检会打开临时窗口显示 `Browser OK`，打印预期路径、实际选择的浏览器及版本，不访问网站、不读取项目登录信息。请在有桌面的环境运行。Linux 缺少系统库时可用 `npx playwright install --with-deps chromium`，可能需要管理员权限。
 
-**查找顺序**：优先尝试当前 Playwright 配套的完整 Chromium，再按修订号从高到低尝试同一缓存中其他可执行版本。只有浏览器启动失败才切换版本。不会自动下载、调用系统 Chrome 或切换日常浏览器配置。跨版本启动成功不保证所有网页功能兼容。缓存中的程序可能显示为 Google Chrome for Testing。
+**查找顺序**：优先尝试当前 Playwright 配套的完整 Chromium，再按修订号从高到低尝试同一缓存中其他可执行版本。只有浏览器启动失败才切换版本。如果没有可用缓存或缓存版本全部启动失败，最后尝试系统 Chrome，使用独立的临时配置，不读取日常用户目录。系统 Chrome 也无法启动时，按上方命令安装 Chromium。程序不会自动下载，网页报错或限流不会触发浏览器切换。跨版本启动成功不保证所有网页功能兼容。缓存中的程序可能显示为 Google Chrome for Testing。
 
 | 系统 | 默认缓存目录 |
 | --- | --- |
