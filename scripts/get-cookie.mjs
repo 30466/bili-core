@@ -1,4 +1,4 @@
-import { chromium } from 'playwright'
+import { launchChromium } from '../dist/browser-runtime.js'
 import { writeFileSync } from 'node:fs'
 import path from 'node:path'
 
@@ -6,7 +6,7 @@ const envPath = path.resolve(process.cwd(), '.env')
 
 async function main() {
   console.log('正在启动浏览器...')
-  const browser = await chromium.launch({ headless: false })
+  const browser = await launchChromium(false)
   const context = await browser.newContext()
   const page = await context.newPage()
 

@@ -1,11 +1,11 @@
-import { chromium } from 'playwright'
+import { launchChromium } from './browser-runtime.js'
 import type { SpaceVideo } from './api/space.js'
 import { getSession } from './session.js'
 
 const MAX_RETRIES = 3
 
 async function scrapeCore(uid: number): Promise<{ upName: string; videos: SpaceVideo[] }> {
-  const browser = await chromium.launch({ headless: true })
+  const browser = await launchChromium(true)
   try {
     const session = getSession()
     const ctx = await browser.newContext({

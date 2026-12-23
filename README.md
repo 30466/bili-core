@@ -29,7 +29,7 @@ Bilibili UP 主视频列表抓取、元数据导出与音视频下载 CLI 工具
 ## 前置条件
 
 - **Node.js** >= 18（ESM 模块支持）
-- **Playwright Chromium** — 获取 Cookie 和 UP 主空间数据需要。安装：`npx playwright install chromium`
+- **Playwright Chromium** — 获取 Cookie 和 UP 主空间数据需要。请按下方步骤先自检，缺少时再安装。
 - **ffmpeg**（可选，视频合并需要。安装：`brew install ffmpeg`）
 - **Bilibili 大会员账号**（FLAC / 4K / Dolby / Hi-Res 下载必需）
 
@@ -42,7 +42,39 @@ npm install
 npm run build         # TypeScript 编译（必需，脚本依赖 dist/）
 ```
 
-CLI 运行方式：
+
+### 检查 Playwright 和 Chromium
+
+在项目根目录依次执行下列命令。先按上方步骤安装 Node.js 依赖并构建。Playwright 是控制浏览器的库，Chromium 是单独安装的可执行程序。已有缓存时先自检，成功后可跳过下载。
+
+```bash
+npm ls playwright
+npx playwright --version
+node scripts/check-browser.mjs
+```
+
+若自检提示没有可用的 Chromium，或升级后出现兼容问题，安装与当前 Playwright 匹配的完整浏览器，再自检。
+
+```bash
+npx playwright install chromium
+node scripts/check-browser.mjs
+```
+
+自检会打开临时窗口显示 `Browser OK`，打印预期路径、启动路径及版本，不访问网站、不读取项目登录信息。请在有桌面的环境运行。Linux 缺少系统库时可用 `npx playwright install --with-deps chromium`，可能需要管理员权限。
+
+**查找顺序**：优先尝试当前 Playwright 配套的完整 Chromium，再按修订号从高到低尝试同一缓存中其他可执行版本。只有浏览器启动失败才切换版本。不会自动下载、调用系统 Chrome 或切换日常浏览器配置。跨版本启动成功不保证所有网页功能兼容。缓存中的程序可能显示为 Google Chrome for Testing。
+
+| 系统 | 默认缓存目录 |
+| --- | --- |
+| macOS | `~/Library/Caches/ms-playwright` |
+| Linux | `~/.cache/ms-playwright` |
+| Windows | `%USERPROFILE%\AppData\Local\ms-playwright` |
+
+多个项目可共享程序文件，登录数据仍各自管理。若要指定独立缓存，在安装、自检和运行项目时保持 `PLAYWRIGHT_BROWSERS_PATH` 指向同一绝对目录。只安装 headless shell 无法满足可见窗口要求。缺少 Playwright 时执行 `npm install --include=dev` 和 `npm run build`。
+
+自检先测试可见登录窗口，再测试无头采集模式。两次均显示 `Browser OK` 即可。
+
+### CLI 运行方式
 
 ```bash
 npx bili <command>        # 通过 npm bin 运行（推荐）
@@ -69,7 +101,7 @@ Skill 会优先调用本地 `node bin/bili.js` CLI；只有当现有 CLI 无法�
 
 ### 1. 获取 Cookie
 
-首次使用需要登录 Bilibili 获取 Cookie（需先安装 Playwright Chromium：`npx playwright install chromium`）：
+首次使用需要登录 Bilibili 获取 Cookie（运行 `node scripts/check-browser.mjs` 确认可用）：
 
 ```bash
 npm run get-cookie

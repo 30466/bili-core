@@ -1,4 +1,4 @@
-import { chromium } from 'playwright'
+import { launchChromium } from './browser-runtime.js'
 import fsp from 'node:fs/promises'
 import path from 'node:path'
 import { checkLogin, clearLoginCache } from './api/client.js'
@@ -32,7 +32,7 @@ export async function ensureLogin(): Promise<void> {
 
 async function doBrowserLogin(): Promise<void> {
   console.log('未检测到登录凭证，正在打开浏览器...')
-  const browser = await chromium.launch({ headless: false })
+  const browser = await launchChromium(false)
   try {
     const context = await browser.newContext()
     const page = await context.newPage()
